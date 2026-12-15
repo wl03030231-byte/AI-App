@@ -1,282 +1,172 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0F4C5C" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AI旅圖" />
-  <title>AI 智能旅遊行程規劃師</title>
-  <style>
-    :root {
-      --bg: #F7F5F0;
-      --card: #FFFFFF;
-      --primary: #0F4C5C;
-      --primary-dark: #09323D;
-      --accent: #E36414;
-      --text: #1F2933;
-      --muted: #616E7C;
-      --border: #E4E7EB;
-      --soft: #EEF4F6;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: #E5E9EC;
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-    .app-shell {
-      width: 100%;
-      max-width: 460px;
-      min-height: 100vh;
-      background: var(--bg);
-      position: relative;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-      display: flex;
-      flex-direction: column;
-    }
-    .splash {
-      position: fixed;
-      inset: 0;
-      margin: 0 auto;
-      max-width: 460px;
-      background: linear-gradient(155deg, #09323D 0%, #0F4C5C 58%, #1C7287 100%);
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 48px 28px 36px;
-      z-index: 50;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .splash.hidden {
-      opacity: 0;
-      transform: translateY(-12px);
-      pointer-events: none;
-    }
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      width: fit-content;
-    }
-    .app-icon-box {
-      width: 88px;
-      height: 88px;
-      border-radius: 24px;
-      background: linear-gradient(135deg, #FF9F1C 0%, #E36414 100%);
-      display: grid;
-      place-items: center;
-      font-size: 42px;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
-      margin-bottom: 22px;
-    }
-    .splash h1 {
-      margin: 0 0 12px;
-      font-size: 30px;
-      line-height: 1.2;
-    }
-    .splash p {
-      margin: 0;
-      color: rgba(255, 255, 255, 0.88);
-      font-size: 15px;
-      line-height: 1.65;
-    }
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 14px 18px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.2s ease;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-accent {
-      background: var(--accent);
-      color: #fff;
-      width: 100%;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      width: 100%;
-    }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      width: 100%;
-      margin-top: 10px;
-    }
-    .topbar {
-      background: var(--primary);
-      color: #fff;
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    .topbar-title { font-size: 17px; font-weight: 700; }
-    .topbar-sub { font-size: 12px; opacity: 0.82; margin-top: 2px; }
-    .chip-btn {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .content { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 2px 10px rgba(15, 76, 92, 0.04);
-    }
-    .section-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 8px;
-      display: block;
-    }
-    input[type="text"], input[type="password"], textarea {
-      width: 100%;
-      border: 1px solid #CBD2D9;
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 15px;
-      font-family: inherit;
-      background: #FAFBFC;
-    }
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: #fff;
-    }
-    .quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .quick-chip {
-      border: 1px solid #D9E2EC;
-      background: var(--soft);
-      color: var(--primary);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .option-btn {
-      border: 1px solid #D9E2EC;
-      background: #fff;
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .option-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag {
-      border: 1px solid #D9E2EC;
-      background: #fff;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tag.active {
-      background: #FFF2E8;
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .day-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .day-tab {
-      border: 1px solid #D9E2EC;
-      background: #fff;
-      color: var(--text);
-      border-radius: 12px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .day-tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .slot-item {
-      border-left: 3px solid var(--accent);
-      padding-left: 12px;
-      margin-bottom: 14px;
-    }
-    .slot-item:last-child { margin-bottom: 0; }
-    .slot-time { font-size: 12px; font-weight: 700; color: var(--accent); }
-    .slot-place { font-size: 16px; font-weight: 700; margin: 2px 0; }
-    .slot-desc { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 0; }
-    .action-row { display: flex; gap: 8px; margin-top: 12px; }
-    .btn-sm {
-      flex: 1;
-      padding: 9px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      border-radius: 10px;
-      border: 1px solid #CBD2D9;
-      background: #fff;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1F2933;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0F4C5C"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="AI旅圖"/>
+<title>AI 智能旅遊行程規劃師</title>
+<style>
+:root{--bg:#F7F5F0;--card:#FFF;--pri:#0F4C5C;--acc:#E36414;--txt:#1F2933;--mut:#616E7C;--bdr:#E4E7EB;--soft:#EEF4F6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;background:#E5E9EC;color:var(--txt);display:flex;justify-content:center;min-height:100vh}
+.shell{width:100%;max-width:460px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;padding-bottom:28px}
+.splash{position:fixed;inset:0;margin:0 auto;max-width:460px;background:linear-gradient(155deg,#09323D,#0F4C5C 58%,#1C7287);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:44px 26px 32px;z-index:50;transition:.25s}
+.splash.hide{opacity:0;pointer-events:none}
+.pill{display:inline-flex;gap:6px;background:rgba(255,255,255,.15);padding:7px 13px;border-radius:99px;font-size:12px;width:fit-content}
+.ico{width:80px;height:80px;border-radius:22px;background:linear-gradient(135deg,#FF9F1C,#E36414);display:grid;place-items:center;font-size:38px;margin-bottom:18px}
+.splash h1{margin:0 0 10px;font-size:28px;line-height:1.2}
+.splash p{margin:0;color:rgba(255,255,255,.88);font-size:14px;line-height:1.6}
+.btn{border:0;border-radius:13px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
+.btn:active{transform:scale(.98)}
+.btn-acc{background:var(--acc);color:#fff}
+.btn-pri{background:var(--pri);color:#fff}
+.btn-gh{background:rgba(255,255,255,.16);color:#fff;margin-top:8px}
+.top{background:var(--pri);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top-t{font-size:16px;font-weight:700}.top-s{font-size:11px;opacity:.82}
+.chip-top{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer}
+.main{padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:15px}
+.lbl{font-size:13px;font-weight:700;color:var(--pri);margin:14px 0 7px;display:block}
+.lbl:first-child{margin-top:0}
+input{width:100%;border:1px solid #CBD2D9;border-radius:11px;padding:10px 12px;font-size:15px;background:#FAFBFC}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.q{border:1px solid #D9E2EC;background:var(--soft);color:var(--pri);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.opt{border:1px solid #D9E2EC;background:#fff;color:var(--txt);border-radius:11px;padding:9px;font-size:13px;font-weight:600;cursor:pointer}
+.opt.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tag{border:1px solid #D9E2EC;background:#fff;color:var(--txt);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
+.tag.on{background:#FFF2E8;border-color:var(--acc);color:var(--acc);font-weight:700}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tab{border:1px solid #D9E2EC;background:#fff;border-radius:11px;padding:7px 13px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.slot{border-left:3px solid var(--acc);padding-left:11px;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px}
+.tm{font-size:12px;font-weight:700;color:var(--acc)}.pl{font-size:15px;font-weight:700;margin:2px 0}.ds{font-size:12.5px;color:var(--mut);margin:0;line-height:1.5}
+.del{border:0;background:#F4F6F8;color:var(--mut);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;height:fit-content}
+.add{display:flex;gap:7px;margin-top:10px}
+.act{display:flex;gap:7px;margin-top:10px}
+.sm{flex:1;padding:9px;font-size:12px;font-weight:700;border-radius:10px;border:1px solid #CBD2D9;background:#fff;cursor:pointer}
+.hint{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.45}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1F2933;color:#fff;padding:9px 15px;border-radius:99px;font-size:13px;z-index:100;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- App 啟動封面 -->
-    <section class="splash" id="splash">
-      <div class="badge-pill"><span>✦</span><span>AI 智慧動線規劃引擎</span></div>
-      <div>
-        <div class="app-icon-box">🧭</div>
-        <h1>AI 智能旅遊<br/>行程規劃師</h1>
-        <p>輸入目的地、天數、同行對象與旅遊偏好，一鍵生成順路動線與在地美食建議，並可隨時調整或存到手機桌面。</p>
+<div class="shell">
+  <section class="splash" id="splash">
+    <div class="pill">✦ AI 智慧動線規劃引擎</div>
+    <div>
+      <div class="ico">🧭</div>
+      <h1>AI 智能旅遊<br/>行程規劃師</h1>
+      <p>輸入目的地、天數、同行對象與旅遊偏好，一鍵生成順路動線與在地美食建議，並可隨時調整或存到手機桌面。</p>
+    </div>
+    <div>
+      <button class="btn btn-acc" type="button" onclick="enterApp(0)">開始規劃行程</button>
+      <button class="btn btn-gh" type="button" onclick="enterApp(1)">直接查看示範行程</button>
+    </div>
+  </section>
+
+  <header class="top">
+    <div>
+      <div class="top-t">AI 智能旅遊行程規劃師</div>
+      <div class="top-s" id="sub">順路動線 × 在地美食 × 行程微調</div>
+    </div>
+    <button class="chip-top" type="button" onclick="splash.classList.remove('hide')">封面</button>
+  </header>
+
+  <main class="main">
+    <section class="card">
+      <label class="lbl" for="destIn">1. 旅遊目的地</label>
+      <input id="destIn" type="text" value="曼谷" placeholder="例如：曼谷、北海道、京都、嘉義"/>
+      <div class="row">
+        <button class="q" type="button" onclick="setDest('曼谷')">曼谷</button>
+        <button class="q" type="button" onclick="setDest('北海道')">北海道</button>
+        <button class="q" type="button" onclick="setDest('京都')">京都</button>
+        <button class="q" type="button" onclick="setDest('嘉義')">嘉義</button>
       </div>
-      <div>
-        <button class="btn btn-accent" onclick="
+
+      <label class="lbl">2. 旅遊天數</label>
+      <div class="g4" id="daysBox">
+        <button class="opt" type="button" data-d="2" onclick="setDays(2)">2 天</button>
+        <button class="opt on" type="button" data-d="3" onclick="setDays(3)">3 天</button>
+        <button class="opt" type="button" data-d="4" onclick="setDays(4)">4 天</button>
+        <button class="opt" type="button" data-d="5" onclick="setDays(5)">5 天</button>
+      </div>
+
+      <label class="lbl">3. 同行對象</label>
+      <div class="g2" id="compBox">
+        <button class="opt on" type="button" onclick="setComp(this,'情侶/伴侶')">情侶/伴侶</button>
+        <button class="opt" type="button" onclick="setComp(this,'朋友揪團')">朋友揪團</button>
+        <button class="opt" type="button" onclick="setComp(this,'家庭親子')">家庭親子</button>
+        <button class="opt" type="button" onclick="setComp(this,'獨旅放鬆')">獨旅放鬆</button>
+      </div>
+
+      <label class="lbl">4. 旅遊偏好（可複選）</label>
+      <div class="row" id="prefBox">
+        <button class="tag on" type="button" onclick="togPref(this,'在地美食')">在地美食</button>
+        <button class="tag on" type="button" onclick="togPref(this,'拍照打卡')">拍照打卡</button>
+        <button class="tag" type="button" onclick="togPref(this,'悠閒步調')">悠閒步調</button>
+        <button class="tag" type="button" onclick="togPref(this,'文化古蹟')">文化古蹟</button>
+        <button class="tag" type="button" onclick="togPref(this,'購物商圈')">購物商圈</button>
+        <button class="tag" type="button" onclick="togPref(this,'自然風景')">自然風景</button>
+      </div>
+
+      <label class="lbl" for="keyIn">5. Gemini API Key（選填）</label>
+      <input id="keyIn" type="password" placeholder="留空即用內建排程"/>
+      <div class="hint">不填寫也能立刻生成完整行程；有填金鑰則會嘗試呼叫 Gemini API。</div>
+
+      <div style="margin-top:14px">
+        <button class="btn btn-pri" id="genBtn" type="button" onclick="genPlan()">一鍵生成行程</button>
+      </div>
+    </section>
+
+    <section class="card" id="resCard">
+      <div class="lbl" style="margin:0 0 2px" id="heading">行程表</div>
+      <div class="hint" style="margin:0 0 10px" id="meta">點擊天數切換，也可新增或移除景點</div>
+      <div class="tabs" id="tabs"></div>
+      <div id="slots"></div>
+      <div class="add">
+        <input id="addIn" type="text" placeholder="新增自訂景點或餐廳"/>
+        <button class="sm" type="button" style="flex:0 0 auto;padding:0 13px" onclick="addItem()">＋ 加入</button>
+      </div>
+      <div class="act">
+        <button class="sm" type="button" onclick="copyDay(st.cur)">複製本日行程</button>
+        <button class="sm" type="button" onclick="copyAll()">複製全部天數</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const st={dest:"曼谷",days:3,comp:"情侶/伴侶",prefs:["在地美食","拍照打卡"],cur:1,plan:{}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2000)}
+function enterApp(go){document.getElementById("splash").classList.add("hide");if(!Object.keys(st.plan).length)localPlan();if(go)document.getElementById("resCard").scrollIntoView({behavior:"smooth"})}
+function setDest(v){document.getElementById("destIn").value=v;st.dest=v;toast("已選："+v)}
+function setDays(d){st.days=d;document.querySelectorAll("#daysBox .opt").forEach(b=>b.classList.toggle("on",+b.dataset.d===d))}
+function setComp(b,v){st.comp=v;document.querySelectorAll("#compBox .opt").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+function togPref(b,p){b.classList.toggle("on");st.prefs=st.prefs.includes(p)?st.prefs.filter(x=>x!==p):[...st.prefs,p]}
+
+function localPlan(){
+  const dName=(document.getElementById("destIn").value||"").trim()||"精選目的地";
+  st.dest=dName;
+  const pTxt=st.prefs.length?st.prefs.join("、"):"經典順路";
+  const bank={
+    "曼谷":[
+      [{time:"09:30",place:"鄭王廟（Wat Arun）",desc:"晨間拍照顺路搭渡船過河。"},{time:"12:30",place:"河畔泰式料理與咖啡",desc:"避開正午高溫用餐休息。"},{time:"16:30",place:"暹羅商圈",desc:"百貨與潮流街區逛街吹冷氣。"},{time:"19:30",place:"吞里武市場或高空晚餐",desc:"享用在地美食並彈性調整。"}],
+      [{time:"09:00",place:"大皇宮與臥佛寺周邊",desc:"上半天走訪經典地標。"},{time:"13:00",place:"中國城美食巡禮",desc:"品嚐小吃與甜點。"},{time:"17:00",place:"湄南河夕陽或泰式按摩",desc:"傍晚看河景或舒緩疲勞。"}],
+      [{time:"10:00",place:"洽圖洽市集或文創區",desc:"挑選手信與特色小物。"},{time:"14:00",place:"市區甜點或餐酒館",desc:"悠閒享用最後一餐並整理行李。"}]
+    ],
+    "北海道":[
+      [{time:"09:30",place:"札幌市區與北大林蔭道",desc:"早晨散步拍街景。"},{time:"12:30",place:"湯咖哩或拉麵店",desc:"暖胃午餐補充體力。"},{time:"15:30",place:"白色戀人公園或狸小路",desc:"逛街採買伴手禮。"}],
+      [{time:"09:00",place:"小樽運河與堺町通",desc:"運河散步與老街工藝店。"},{time:"12:30",place:"小樽海鮮丼午餐",desc:"品嚐當季海味與景觀點。"},{time:"18:00",place:"返回市區享用燒肉",desc:"晚餐安排熱騰騰烤肉。"}],
+      [{time:"10:00",place:"二條市場或早市",desc:"吃早餐與逛在地食材。"},{time:"13:30",place:"新千歲機場美食伴手禮",desc:"從容逛街準備返程。"}]
+    ]
+  };
+  const out={};
+  for(let i=1;i<=st.days;i++){
+    if(bank[dName]){out[i]=bank[dName][(i-1)%bank[dName].length].map(x=>({...x}))}
+    else{out[i]=[{time:"09:30",place:dName+" 經典地標",desc:"配合「"+st.comp+"」，主打「"+pTxt+"」。"},{time:"12:30",place:dName+" 在地午餐",desc:"安排同區順路餐廳。"},{time:"15:30",place:dName+" 特色街區/景點",desc:"依天氣與體力彈性停留。"},{time:"19:00",place:dName+" 晚餐與休息
